@@ -19,6 +19,7 @@ import { getAdapter } from "@/lib/vendors";
 import { canTransition, eventTypeForStatus, shouldNotify } from "@/lib/vendors/midtrans";
 import type { NormalizedStatus } from "@/lib/vendors/types";
 import { cacheGet, cacheSet } from "@/lib/cache";
+import { sanitizeIp } from "@/lib/api/params";
 
 export type InboundResult = {
   status: number;
@@ -27,9 +28,11 @@ export type InboundResult = {
 
 function clientIp(headers: Headers): string | null {
   const forwarded = headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() ?? null;
-  return headers.get("x-real-ip");
+  if (forwarded) return sanitizeIp(forwarded.split(",")[0]?.trim() ?? null);
+  return sanitizeIp(headers.get("x-real-ip"));
 }
+
+const ORDER_ID_PATTERN = /^[A-Za-z0-9._~-]{1,64}$/;
 
 function headersToJson(headers: Headers): Record<string, string> {
   const out: Record<string, string> = {};
@@ -77,6 +80,22 @@ export async function handleInboundCallback(input: {
     payload = JSON.parse(input.rawBody);
   } catch {
     return { status: 400, body: { status: "bad_request" } };
+  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return { status: 400, body: { status: "bad_request" } };
+  }
+  const raw = payload as Record<string, unknown>;
+  if (
+    typeof raw.order_id !== "string" ||
+    typeof raw.status_code !== "string" ||
+    typeof raw.gross_amount !== "string" ||
+    typeof raw.signature_key !== "string" ||
+    typeof raw.transaction_status !== "string"
+  ) {
+    return { status: 400, body: { status: "missing_fields" } };
+  }
+  if (!ORDER_ID_PATTERN.test(raw.order_id)) {
+    return { status: 400, body: { status: "invalid_order_id" } };
   }
 
   const credentials = await listActiveCredentialsForVendor(vendor.id);

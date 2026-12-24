@@ -9,5 +9,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const session = await getAdminSession();
   if (!session) redirect("/login");
   const counts = await loadNavCounts();
-  return <AppShell counts={counts}>{children}</AppShell>;
+  return (
+    <AppShell counts={{ retrying: counts.retrying, unrouted: counts.unrouted, dlq: counts.dlq }}>
+      {children}
+    </AppShell>
+  );
 }

@@ -51,7 +51,7 @@ export function AppShell({
   counts,
 }: {
   children: React.ReactNode;
-  counts: { retrying: number; unrouted: number };
+  counts: { retrying: number; unrouted: number; dlq?: number };
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -84,7 +84,11 @@ export function AppShell({
                 {MENUS.map((item) => {
                   const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
                   const badgeValue =
-                    item.badge === "retry" ? counts.retrying : item.badge === "unrouted" ? counts.unrouted : 0;
+                    item.badge === "retry"
+                      ? counts.retrying
+                      : item.badge === "unrouted"
+                        ? counts.unrouted
+                        : 0;
                   return (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton asChild isActive={active} tooltip={item.label}>

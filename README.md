@@ -22,6 +22,7 @@ Login memakai `ADMIN_EMAIL` + `ADMIN_PASSWORD` atau `ADMIN_PASSWORD_HASH`.
 ## Endpoint penting
 
 - Publik Midtrans: `POST /v1/callbacks/midtrans`
+- Health: `GET /api/health`
 - Worker cron: `GET /api/worker/deliver` dengan `Authorization: Bearer $CRON_SECRET`
 - Admin Panel: `/admin`
 

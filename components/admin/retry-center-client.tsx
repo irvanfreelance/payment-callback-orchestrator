@@ -39,7 +39,10 @@ export function RetryCenterClient({ jobs }: { jobs: DeliveryJobRow[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids: selected, reason }),
       });
-      if (!response.ok) throw new Error("bulk_failed");
+      if (!response.ok) {
+        toast.error("Bulk retry gagal");
+        throw new Error("bulk_failed");
+      }
       toast.success("Bulk retry dijadwalkan");
       setSelected([]);
     } else if (dialog.id) {
@@ -49,7 +52,10 @@ export function RetryCenterClient({ jobs }: { jobs: DeliveryJobRow[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reason }),
       });
-      if (!response.ok) throw new Error("action_failed");
+      if (!response.ok) {
+        toast.error(dialog.type === "retry" ? "Retry gagal" : "Fallback gagal");
+        throw new Error("action_failed");
+      }
       toast.success(dialog.type === "retry" ? "Retry dijadwalkan" : "Fallback dicatat");
     }
     router.refresh();

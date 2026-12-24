@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: "Payment Gateway Callback Orchestrator untuk teladankids.com dan bisnislevelup.id",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">

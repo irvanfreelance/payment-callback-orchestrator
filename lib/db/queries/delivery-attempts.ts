@@ -1,5 +1,5 @@
 import { clientQuery, query } from "@/lib/db/client";
-import type { PoolClient } from "@neondatabase/serverless";
+import type { PoolClient } from "@/lib/db/client";
 
 export type DeliveryAttemptRow = {
   id: string;

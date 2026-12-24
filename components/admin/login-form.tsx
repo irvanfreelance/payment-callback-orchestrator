@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import { safeInternalPath } from "@/lib/security/redirect";
 
 export function LoginForm() {
   const router = useRouter();
@@ -28,7 +29,7 @@ export function LoginForm() {
         toast.error("Email atau password salah");
         return;
       }
-      router.push(params.get("next") || "/admin");
+      router.push(safeInternalPath(params.get("next")));
       router.refresh();
     } finally {
       setPending(false);

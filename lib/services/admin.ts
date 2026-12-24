@@ -4,7 +4,7 @@ export { isDatabaseConfigured };
 import { getDashboardKpis, getHourlyCallbacks, getNavCounts, getPlatformBreakdown } from "@/lib/db/queries/dashboard";
 import { listRetryCenterJobs, getDeliveryJobById } from "@/lib/db/queries/delivery-jobs";
 import { listAttemptsForJob, listAttemptsForTransaction } from "@/lib/db/queries/delivery-attempts";
-import { listUnroutedCallbacks } from "@/lib/db/queries/inbound-callbacks";
+import { listInboundCallbacks, listUnroutedCallbacks } from "@/lib/db/queries/inbound-callbacks";
 import { getPaymentTransactionById, listPaymentTransactions } from "@/lib/db/queries/payment-transactions";
 import { getInboundCallbackById } from "@/lib/db/queries/inbound-callbacks";
 import { listPlatforms } from "@/lib/db/queries/platforms";
@@ -68,6 +68,21 @@ export async function loadUnrouted() {
   if (!isDatabaseConfigured()) return [];
   try {
     return await listUnroutedCallbacks();
+  } catch {
+    return [];
+  }
+}
+
+export async function loadInboundCallbackList() {
+  if (!isDatabaseConfigured()) return [];
+  try {
+    return await listInboundCallbacks({
+      orderId: null,
+      platformCode: null,
+      limit: 50,
+      cursorCreatedAt: null,
+      cursorId: null,
+    });
   } catch {
     return [];
   }

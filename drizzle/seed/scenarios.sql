@@ -5,7 +5,8 @@ INSERT INTO payment_vendors (id, code, name, adapter_key, is_active, config) VAL
 ('11111111-1111-4111-8111-000000000001', 'midtrans', 'Midtrans', 'midtrans', TRUE,
  '{"signature":"sha512","signature_formula":"order_id+status_code+gross_amount+server_key","max_order_id_length":50,"callback_content_type":"application/json"}'::jsonb),
 ('11111111-1111-4111-8111-000000000002', 'xendit', 'Xendit', 'xendit', FALSE,
- '{"signature":"callback_token","signature_header":"x-callback-token","order_id_field":"external_id","max_order_id_length":64}'::jsonb);
+ '{"signature":"callback_token","signature_header":"x-callback-token","order_id_field":"external_id","max_order_id_length":64}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
 
 -- ---------------------------------------------------------------------
 -- 5.2 Platforms
@@ -18,7 +19,8 @@ INSERT INTO platforms (id, code, name, domain, webhook_url, webhook_secret_ref, 
 ('33333333-3333-4333-8333-000000000002', 'BLU', 'Bisnis Level Up', 'bisnislevelup.id',
  'https://bisnislevelup.id/api/webhooks/payment-orchestrator',
  'env://PLATFORM_BLU_WEBHOOK_SECRET', 10000, 10, TRUE,
- '{"business":"kelas & membership bisnis","pic":"tim operasional Bisnis Level Up"}'::jsonb);
+ '{"business":"kelas & membership bisnis","pic":"tim operasional Bisnis Level Up"}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
 
 -- ---------------------------------------------------------------------
 -- 5.3 Vendor credentials (shared Midtrans: production + sandbox)
@@ -36,7 +38,8 @@ INSERT INTO vendor_credentials (
  'Midtrans Sandbox - Shared TK & BLU', 'G987654321',
  'env://MIDTRANS_SANDBOX_SERVER_KEY',
  'sha256:1c4d8e2b9a07', TRUE, TRUE,
- '{"shared_by":["TK","BLU"],"usage":"integration testing"}'::jsonb);
+ '{"shared_by":["TK","BLU"],"usage":"integration testing"}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
 
 -- ---------------------------------------------------------------------
 -- 5.4 Routing rules
@@ -47,7 +50,8 @@ INSERT INTO routing_rules (id, platform_id, vendor_id, match_type, pattern, prio
 ('44444444-4444-4444-8444-000000000002', '33333333-3333-4333-8333-000000000002', NULL,
  'prefix', 'BLU-', 100, TRUE, 'Prefix standar Bisnis Level Up: BLU-YYYYMMDD-XXXXXX'),
 ('44444444-4444-4444-8444-000000000003', '33333333-3333-4333-8333-000000000001', NULL,
- 'regex', '^TKD[0-9]{6,}$', 200, TRUE, 'Contoh regex: format donasi lama Teladan Kids tanpa tanda hubung');
+ 'regex', '^TKD[0-9]{6,}$', 200, TRUE, 'Contoh regex: format donasi lama Teladan Kids tanpa tanda hubung')
+ON CONFLICT (id) DO NOTHING;
 
 -- ---------------------------------------------------------------------
 -- 5.5 Skenario 1: TK-20261224-000101 - QRIS settlement - delivered 200 OK
@@ -63,7 +67,8 @@ INSERT INTO payment_transactions (
  'TK-20261224-000101', '7f3c2a1e-5b6d-4c8e-9a10-11aa22bb3101',
  'PAID', 'PENDING', 'settlement', '200', 'accept',
  'qris', 'gopay', 150000.00, '2026-12-24 09:15:50+07', '66666666-6666-4666-8666-000000000101',
- 1, 1, '{"product":"Kelas Coding Anak - Paket Bulanan"}'::jsonb);
+ 1, 1, '{"product":"Kelas Coding Anak - Paket Bulanan"}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO inbound_callbacks (
     id, vendor_id, vendor_credential_id, platform_id, routing_rule_id, payment_transaction_id,
@@ -79,7 +84,8 @@ INSERT INTO inbound_callbacks (
  '{"content-type":"application/json","user-agent":"Veritrans"}'::jsonb,
  '{"transaction_time":"2026-12-24 09:15:42","transaction_status":"settlement","transaction_id":"7f3c2a1e-5b6d-4c8e-9a10-11aa22bb3101","status_message":"midtrans payment notification","status_code":"200","signature_key":"contoh-signature-tidak-asli-0101","payment_type":"qris","order_id":"TK-20261224-000101","merchant_id":"G123456789","gross_amount":"150000.00","fraud_status":"accept","currency":"IDR","settlement_time":"2026-12-24 09:15:50","acquirer":"gopay"}'::jsonb,
  '103.208.23.10', 200, 42, 'processed', 'routed',
- '2026-12-24 09:15:51+07', '2026-12-24 09:15:51.3+07');
+ '2026-12-24 09:15:51+07', '2026-12-24 09:15:51.3+07')
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO delivery_jobs (
     id, event_id, payment_transaction_id, inbound_callback_id, platform_id, event_type, normalized_status,
@@ -91,7 +97,8 @@ INSERT INTO delivery_jobs (
  '33333333-3333-4333-8333-000000000001', 'payment.paid', 'PAID',
  '{"event_id":"eeeeeeee-eeee-4eee-8eee-000000000101","event_type":"payment.paid","platform":{"code":"TK","domain":"teladankids.com"},"vendor":{"code":"midtrans","environment":"production","transaction_id":"7f3c2a1e-5b6d-4c8e-9a10-11aa22bb3101","status":"settlement"},"data":{"order_id":"TK-20261224-000101","status":"PAID","amount":"150000.00","currency":"IDR","payment_method":"qris","paid_at":"2026-12-24T09:15:50+07:00"}}'::jsonb,
  'https://teladankids.com/api/webhooks/payment-orchestrator', 'delivered', 100, 1, 10,
- '2026-12-24 09:15:51+07', 200, 'webhook', '2026-12-24 09:15:52+07', '2026-12-24 09:15:51+07');
+ '2026-12-24 09:15:51+07', 200, 'webhook', '2026-12-24 09:15:52+07', '2026-12-24 09:15:51+07')
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO delivery_attempts (
     id, delivery_job_id, attempt_no, trigger_source, request_url, request_headers,
@@ -100,7 +107,8 @@ INSERT INTO delivery_attempts (
 ('88888888-8888-4888-8888-000000000101', '77777777-7777-4777-8777-000000000101', 1, 'worker',
  'https://teladankids.com/api/webhooks/payment-orchestrator',
  '{"Content-Type":"application/json","X-Orchestrator-Event-Id":"eeeeeeee-eeee-4eee-8eee-000000000101","X-Orchestrator-Delivery-Attempt":"1"}'::jsonb,
- 200, '{"received":true}', 183, TRUE, '2026-12-24 09:15:52+07');
+ 200, '{"received":true}', 183, TRUE, '2026-12-24 09:15:52+07')
+ON CONFLICT (id) DO NOTHING;
 
 -- ---------------------------------------------------------------------
 -- 5.6 Skenario 2: BLU-20261224-000201 - BCA VA pending -> settlement (+ duplikat)
@@ -117,7 +125,8 @@ INSERT INTO payment_transactions (
  'PAID', 'PENDING', 'settlement', '200', NULL,
  'bank_transfer', 'bca', 499000.00, '2026-12-24 10:42:11+07', '2026-12-25 10:05:00+07',
  '66666666-6666-4666-8666-000000000202',
- 2, 3, '{"product":"Membership Bisnis Level Up - 1 Tahun","va_number":"70012081234567890"}'::jsonb);
+ 2, 3, '{"product":"Membership Bisnis Level Up - 1 Tahun","va_number":"70012081234567890"}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO inbound_callbacks (
     id, vendor_id, vendor_credential_id, platform_id, routing_rule_id, payment_transaction_id,
@@ -154,7 +163,8 @@ INSERT INTO inbound_callbacks (
  '{"content-type":"application/json","user-agent":"Veritrans"}'::jsonb,
  '{"transaction_time":"2026-12-24 10:05:12","transaction_status":"settlement","transaction_id":"7f3c2a1e-5b6d-4c8e-9a10-11aa22bb3201","status_message":"midtrans payment notification","status_code":"200","signature_key":"contoh-signature-tidak-asli-0202","payment_type":"bank_transfer","order_id":"BLU-20261224-000201","merchant_id":"G123456789","gross_amount":"499000.00","currency":"IDR","va_numbers":[{"bank":"bca","va_number":"70012081234567890"}],"settlement_time":"2026-12-24 10:42:11"}'::jsonb,
  '103.208.23.12', 200, 31, 'duplicate', 'not_applicable',
- '2026-12-24 10:47:12+07', '2026-12-24 10:47:12.1+07');
+ '2026-12-24 10:47:12+07', '2026-12-24 10:47:12.1+07')
+ON CONFLICT (id) DO NOTHING;
 
 -- BLU notify_pending = TRUE, sehingga event pending juga dikirim
 INSERT INTO delivery_jobs (
@@ -173,7 +183,8 @@ INSERT INTO delivery_jobs (
  '33333333-3333-4333-8333-000000000002', 'payment.paid', 'PAID',
  '{"event_id":"eeeeeeee-eeee-4eee-8eee-000000000202","event_type":"payment.paid","platform":{"code":"BLU","domain":"bisnislevelup.id"},"vendor":{"code":"midtrans","environment":"production","status":"settlement"},"data":{"order_id":"BLU-20261224-000201","status":"PAID","previous_status":"PENDING","amount":"499000.00","currency":"IDR","payment_method":"bank_transfer","payment_channel":"bca","paid_at":"2026-12-24T10:42:11+07:00"}}'::jsonb,
  'https://bisnislevelup.id/api/webhooks/payment-orchestrator', 'delivered', 100, 1, 10,
- '2026-12-24 10:42:12+07', 200, 'webhook', '2026-12-24 10:42:13+07', '2026-12-24 10:42:12+07');
+ '2026-12-24 10:42:12+07', 200, 'webhook', '2026-12-24 10:42:13+07', '2026-12-24 10:42:12+07')
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO delivery_attempts (
     id, delivery_job_id, attempt_no, trigger_source, request_url, request_headers,
@@ -186,7 +197,8 @@ INSERT INTO delivery_attempts (
 ('88888888-8888-4888-8888-000000000202', '77777777-7777-4777-8777-000000000202', 1, 'worker',
  'https://bisnislevelup.id/api/webhooks/payment-orchestrator',
  '{"Content-Type":"application/json","X-Orchestrator-Event-Id":"eeeeeeee-eeee-4eee-8eee-000000000202","X-Orchestrator-Delivery-Attempt":"1"}'::jsonb,
- 200, '{"ok":true}', 197, TRUE, '2026-12-24 10:42:13+07');
+ 200, '{"ok":true}', 197, TRUE, '2026-12-24 10:42:13+07')
+ON CONFLICT (id) DO NOTHING;
 
 -- ---------------------------------------------------------------------
 -- 5.7 Skenario 3: TK-20261224-000102 - GoPay settlement - 503 dua kali -> DLQ -> manual replay OK
@@ -203,7 +215,8 @@ INSERT INTO payment_transactions (
  'TK-20261224-000102', '7f3c2a1e-5b6d-4c8e-9a10-11aa22bb3102',
  'PAID', 'PENDING', 'settlement', '200', 'accept',
  'gopay', 'gopay', 75000.00, '2026-12-24 13:20:05+07', '66666666-6666-4666-8666-000000000102',
- 1, 1, '{"product":"Kelas Menggambar Anak - Paket Satuan"}'::jsonb);
+ 1, 1, '{"product":"Kelas Menggambar Anak - Paket Satuan"}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO inbound_callbacks (
     id, vendor_id, vendor_credential_id, platform_id, routing_rule_id, payment_transaction_id,
@@ -219,7 +232,8 @@ INSERT INTO inbound_callbacks (
  '{"content-type":"application/json","user-agent":"Veritrans"}'::jsonb,
  '{"transaction_time":"2026-12-24 13:19:58","transaction_status":"settlement","transaction_id":"7f3c2a1e-5b6d-4c8e-9a10-11aa22bb3102","status_message":"midtrans payment notification","status_code":"200","signature_key":"contoh-signature-tidak-asli-0102","payment_type":"gopay","order_id":"TK-20261224-000102","merchant_id":"G123456789","gross_amount":"75000.00","fraud_status":"accept","currency":"IDR","settlement_time":"2026-12-24 13:20:05"}'::jsonb,
  '103.208.23.10', 200, 40, 'processed', 'routed',
- '2026-12-24 13:20:06+07', '2026-12-24 13:20:06.3+07');
+ '2026-12-24 13:20:06+07', '2026-12-24 13:20:06.3+07')
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO delivery_jobs (
     id, event_id, payment_transaction_id, inbound_callback_id, platform_id, event_type, normalized_status,
@@ -232,7 +246,8 @@ INSERT INTO delivery_jobs (
  '{"event_id":"eeeeeeee-eeee-4eee-8eee-000000000102","event_type":"payment.paid","platform":{"code":"TK","domain":"teladankids.com"},"vendor":{"code":"midtrans","environment":"production","status":"settlement"},"data":{"order_id":"TK-20261224-000102","status":"PAID","amount":"75000.00","currency":"IDR","payment_method":"gopay","paid_at":"2026-12-24T13:20:05+07:00"}}'::jsonb,
  'https://teladankids.com/api/webhooks/payment-orchestrator', 'delivered', 100, 3, 2,
  '2026-12-24 14:05:00+07', 200, NULL, 'manual_replay', '2026-12-24 14:05:01+07',
- '2026-12-24 13:20:37+07', '2026-12-24 13:20:06+07');
+ '2026-12-24 13:20:37+07', '2026-12-24 13:20:06+07')
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO delivery_attempts (
     id, delivery_job_id, attempt_no, trigger_source, request_url, request_headers,
@@ -249,7 +264,8 @@ INSERT INTO delivery_attempts (
 ('88888888-8888-4888-8888-000000000104', '77777777-7777-4777-8777-000000000102', 3, 'manual_replay',
  'https://teladankids.com/api/webhooks/payment-orchestrator',
  '{"Content-Type":"application/json","X-Orchestrator-Event-Id":"eeeeeeee-eeee-4eee-8eee-000000000102","X-Orchestrator-Delivery-Attempt":"3"}'::jsonb,
- 200, '{"received":true}', 176, TRUE, NULL, NULL, '2026-12-24 14:05:01+07');
+ 200, '{"received":true}', 176, TRUE, NULL, NULL, '2026-12-24 14:05:01+07')
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO replay_audit_logs (
     id, batch_id, action, actor_type, actor_id, reason,
@@ -262,7 +278,8 @@ INSERT INTO replay_audit_logs (
  '55555555-5555-4555-8555-000000000102', '33333333-3333-4333-8333-000000000001',
  '{"status":"dead","attempt_count":2,"last_http_status":503,"dead_lettered_at":"2026-12-24T13:20:37+07:00"}'::jsonb,
  '{"status":"pending","attempt_count":2,"reset_attempts":false,"next_retry_at":"2026-12-24T14:05:00+07:00"}'::jsonb,
- 'req-admin-20261224-0001', '36.85.12.44', '2026-12-24 14:05:00+07');
+ 'req-admin-20261224-0001', '36.85.12.44', '2026-12-24 14:05:00+07')
+ON CONFLICT (id) DO NOTHING;
 
 -- ---------------------------------------------------------------------
 -- 5.8 Skenario 4: BLU-20261224-000202 - BCA VA expire -> EXPIRED
@@ -278,7 +295,8 @@ INSERT INTO payment_transactions (
  'BLU-20261224-000202', '7f3c2a1e-5b6d-4c8e-9a10-11aa22bb3202',
  'EXPIRED', 'PENDING', 'expire', '202',
  'bank_transfer', 'bca', 299000.00, '2026-12-24 11:30:00+07', '66666666-6666-4666-8666-000000000205',
- 2, 2, '{"product":"Kelas Digital Marketing Bisnis Level Up"}'::jsonb);
+ 2, 2, '{"product":"Kelas Digital Marketing Bisnis Level Up"}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO inbound_callbacks (
     id, vendor_id, vendor_credential_id, platform_id, routing_rule_id, payment_transaction_id,
@@ -303,7 +321,8 @@ INSERT INTO inbound_callbacks (
  '{"content-type":"application/json","user-agent":"Veritrans"}'::jsonb,
  '{"transaction_time":"2026-12-23 11:30:00","transaction_status":"expire","transaction_id":"7f3c2a1e-5b6d-4c8e-9a10-11aa22bb3202","status_message":"midtrans payment notification","status_code":"202","signature_key":"contoh-signature-tidak-asli-0205","payment_type":"bank_transfer","order_id":"BLU-20261224-000202","merchant_id":"G123456789","gross_amount":"299000.00","currency":"IDR"}'::jsonb,
  '103.208.23.11', 200, 39, 'processed', 'routed',
- '2026-12-24 11:30:04+07', '2026-12-24 11:30:04.2+07');
+ '2026-12-24 11:30:04+07', '2026-12-24 11:30:04.2+07')
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO delivery_jobs (
     id, event_id, payment_transaction_id, inbound_callback_id, platform_id, event_type, normalized_status,
@@ -315,7 +334,8 @@ INSERT INTO delivery_jobs (
  '33333333-3333-4333-8333-000000000002', 'payment.expired', 'EXPIRED',
  '{"event_id":"eeeeeeee-eeee-4eee-8eee-000000000205","event_type":"payment.expired","platform":{"code":"BLU","domain":"bisnislevelup.id"},"vendor":{"code":"midtrans","environment":"production","status":"expire","status_code":"202"},"data":{"order_id":"BLU-20261224-000202","status":"EXPIRED","previous_status":"PENDING","amount":"299000.00","currency":"IDR","payment_method":"bank_transfer","payment_channel":"bca"}}'::jsonb,
  'https://bisnislevelup.id/api/webhooks/payment-orchestrator', 'delivered', 100, 1, 10,
- '2026-12-24 11:30:04+07', 200, 'webhook', '2026-12-24 11:30:05+07', '2026-12-24 11:30:04+07');
+ '2026-12-24 11:30:04+07', 200, 'webhook', '2026-12-24 11:30:05+07', '2026-12-24 11:30:04+07')
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO delivery_attempts (
     id, delivery_job_id, attempt_no, trigger_source, request_url, request_headers,
@@ -324,7 +344,8 @@ INSERT INTO delivery_attempts (
 ('88888888-8888-4888-8888-000000000205', '77777777-7777-4777-8777-000000000205', 1, 'worker',
  'https://bisnislevelup.id/api/webhooks/payment-orchestrator',
  '{"Content-Type":"application/json","X-Orchestrator-Event-Id":"eeeeeeee-eeee-4eee-8eee-000000000205","X-Orchestrator-Delivery-Attempt":"1"}'::jsonb,
- 200, '{"ok":true}', 205, TRUE, '2026-12-24 11:30:05+07');
+ 200, '{"ok":true}', 205, TRUE, '2026-12-24 11:30:05+07')
+ON CONFLICT (id) DO NOTHING;
 
 -- ---------------------------------------------------------------------
 -- 5.9 Skenario 5: LEGACY-998877 - tidak cocok rule mana pun -> unrouted
@@ -340,7 +361,8 @@ INSERT INTO payment_transactions (
  'LEGACY-998877', '7f3c2a1e-5b6d-4c8e-9a10-11aa22bb3999',
  'PAID', 'settlement', '200', 'accept',
  'qris', 125000.00, '2026-12-24 15:10:20+07', '66666666-6666-4666-8666-000000000999',
- 1, 1, '{"note":"Order dibuat sebelum standarisasi prefix; menunggu override admin"}'::jsonb);
+ 1, 1, '{"note":"Order dibuat sebelum standarisasi prefix; menunggu override admin"}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO inbound_callbacks (
     id, vendor_id, vendor_credential_id, platform_id, routing_rule_id, payment_transaction_id,
@@ -356,6 +378,7 @@ INSERT INTO inbound_callbacks (
  '{"content-type":"application/json","user-agent":"Veritrans"}'::jsonb,
  '{"transaction_time":"2026-12-24 15:10:12","transaction_status":"settlement","transaction_id":"7f3c2a1e-5b6d-4c8e-9a10-11aa22bb3999","status_message":"midtrans payment notification","status_code":"200","signature_key":"contoh-signature-tidak-asli-0999","payment_type":"qris","order_id":"LEGACY-998877","merchant_id":"G123456789","gross_amount":"125000.00","fraud_status":"accept","currency":"IDR","settlement_time":"2026-12-24 15:10:20","acquirer":"gopay"}'::jsonb,
  '103.208.23.12', 200, 41, 'processed', 'unrouted',
- '2026-12-24 15:10:21+07', '2026-12-24 15:10:21.3+07');
+ '2026-12-24 15:10:21+07', '2026-12-24 15:10:21.3+07')
+ON CONFLICT (id) DO NOTHING;
 
 -- Tidak ada delivery_jobs untuk LEGACY-998877 sampai admin melakukan override routing.

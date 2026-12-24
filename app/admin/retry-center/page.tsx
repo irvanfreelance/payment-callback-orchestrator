@@ -15,7 +15,13 @@ export default async function RetryCenterPage() {
         description="Retry manual, bulk retry, dan fallback dengan alasan wajib."
         actions={<ExportButtons kind="dlq" />}
       />
-      {!isDatabaseConfigured() ? <DbMissing /> : <RetryCenterClient jobs={jobs} />}
+      {!isDatabaseConfigured() ? (
+        <DbMissing />
+      ) : jobs.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Tidak ada job retry atau DLQ.</p>
+      ) : (
+        <RetryCenterClient jobs={jobs} />
+      )}
     </div>
   );
 }

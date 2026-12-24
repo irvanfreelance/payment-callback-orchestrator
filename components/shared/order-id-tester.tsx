@@ -15,7 +15,11 @@ export function OrderIdTester() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ order_id: orderId }),
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data) {
+      setResult("Gagal menguji routing");
+      return;
+    }
     if (!data.matched) {
       setResult("Unrouted");
       return;

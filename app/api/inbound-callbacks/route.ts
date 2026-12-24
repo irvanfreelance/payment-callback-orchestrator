@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { guardAdmin } from "@/lib/api/http";
 import { listInboundCallbacks } from "@/lib/db/queries/inbound-callbacks";
 import { decodeCursor, encodeCursor } from "@/lib/pagination/cursor";
+import { parseLimit } from "@/lib/api/params";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ export async function GET(request: NextRequest) {
   const auth = guardAdmin(request);
   if (auth.error) return auth.error;
   const sp = request.nextUrl.searchParams;
-  const limit = Math.min(Number(sp.get("limit") ?? 25), 100);
+  const limit = parseLimit(sp.get("limit"));
   const cursor = sp.get("cursor") ? decodeCursor(sp.get("cursor")!) : null;
   const rows = await listInboundCallbacks({
     orderId: sp.get("order_id"),

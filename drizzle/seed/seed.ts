@@ -1,19 +1,19 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { Pool, neonConfig } from "@neondatabase/serverless";
-import ws from "ws";
 import { loadLocalEnv } from "../../lib/load-env";
+import { createScriptPool } from "../../lib/db/script-pool";
 
-neonConfig.webSocketConstructor = ws;
 loadLocalEnv();
 
+function allowScenarioSeed(): boolean {
+  if (process.env.ALLOW_SCENARIO_SEED === "true") return true;
+  return process.env.NODE_ENV !== "production";
+}
+
 async function main() {
-  if (process.env.NODE_ENV === "production" && process.env.ALLOW_SCENARIO_SEED !== "true") {
-    console.log("Seed skenario dilewati di production.");
-  }
   const url = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
   if (!url) throw new Error("DIRECT_URL atau DATABASE_URL wajib diisi untuk seed");
-  const pool = new Pool({ connectionString: url });
+  const pool = createScriptPool(url);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -92,15 +92,17 @@ async function main() {
       ON CONFLICT (slug) DO NOTHING
     `);
 
-    const existing = await client.query(
-      "SELECT 1 FROM payment_transactions WHERE order_id = $1 LIMIT 1",
-      ["TK-20261224-000101"],
-    );
-    if (!existing.rowCount && process.env.NODE_ENV !== "production") {
+    if (allowScenarioSeed()) {
       const scenarioSql = await readFile(path.join(process.cwd(), "drizzle/seed/scenarios.sql"), "utf8");
       await client.query(scenarioSql);
     } else {
-      console.log("Seed skenario sudah ada atau dilewati.");
+      console.log("Seed skenario dilewati di production.");
+    }
+
+    if (!allowScenarioSeed()) {
+      await client.query("COMMIT");
+      console.log("Seed selesai.");
+      return;
     }
 
     await client.query(`

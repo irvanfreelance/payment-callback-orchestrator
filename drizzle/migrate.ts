@@ -1,11 +1,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { Pool } from "@neondatabase/serverless";
-import ws from "ws";
-import { neonConfig } from "@neondatabase/serverless";
 import { loadLocalEnv } from "../lib/load-env";
+import { createScriptPool } from "../lib/db/script-pool";
 
-neonConfig.webSocketConstructor = ws;
 loadLocalEnv();
 
 async function main() {
@@ -13,7 +10,7 @@ async function main() {
   if (!url) {
     throw new Error("DIRECT_URL atau DATABASE_URL wajib diisi untuk migrasi");
   }
-  const pool = new Pool({ connectionString: url });
+  const pool = createScriptPool(url);
   const client = await pool.connect();
   try {
     await client.query(`
