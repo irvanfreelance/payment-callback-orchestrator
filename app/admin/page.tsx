@@ -80,7 +80,7 @@ export default async function DashboardPage() {
                 <CardDescription>{platform.webhook_url}</CardDescription>
               </CardHeader>
               <CardContent className="flex items-center gap-2">
-                <StatusBadge value={health.status ?? "healthy"} />
+                <StatusBadge value={health.status ?? "unknown"} />
                 <span className="text-sm text-muted-foreground">HTTP {health.http_status ?? "—"}</span>
               </CardContent>
             </Card>

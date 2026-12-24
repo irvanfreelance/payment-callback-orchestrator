@@ -1,5 +1,5 @@
 import { clientQuery, query, queryOne } from "@/lib/db/client";
-import type { PoolClient } from "@neondatabase/serverless";
+import type { PoolClient } from "@/lib/db/client";
 
 export type PaymentTransactionRow = {
   id: string;
@@ -48,7 +48,7 @@ export async function getTransactionByCredentialOrder(
      JOIN payment_vendors v ON v.id = pt.vendor_id
      LEFT JOIN platforms p ON p.id = pt.platform_id
      WHERE pt.vendor_credential_id = $1 AND pt.order_id = $2
-     FOR UPDATE`,
+     FOR UPDATE OF pt`,
     [credentialId, orderId],
   );
   return rows[0] ?? null;
@@ -175,9 +175,11 @@ export async function listPaymentTransactions(params: {
   );
 }
 
-export async function getPaymentTransactionById(id: string): Promise<PaymentTransactionRow | null> {
-  return queryOne<PaymentTransactionRow>(
-    `SELECT pt.id, pt.vendor_id, v.code AS vendor_code, pt.vendor_credential_id, pt.platform_id,
+export async function getPaymentTransactionById(
+  id: string,
+  client?: PoolClient,
+): Promise<PaymentTransactionRow | null> {
+  const sql = `SELECT pt.id, pt.vendor_id, v.code AS vendor_code, pt.vendor_credential_id, pt.platform_id,
             p.code AS platform_code, p.domain AS platform_domain, pt.order_id, pt.vendor_transaction_id,
             pt.normalized_status, pt.previous_status, pt.vendor_status, pt.vendor_status_code, pt.fraud_status,
             pt.payment_method, pt.payment_channel, pt.gross_amount::text, pt.currency, pt.paid_at, pt.expires_at,
@@ -189,9 +191,12 @@ export async function getPaymentTransactionById(id: string): Promise<PaymentTran
      LEFT JOIN LATERAL (
         SELECT status FROM delivery_jobs WHERE payment_transaction_id = pt.id ORDER BY created_at DESC LIMIT 1
      ) dj ON TRUE
-     WHERE pt.id = $1`,
-    [id],
-  );
+     WHERE pt.id = $1`;
+  if (client) {
+    const rows = await clientQuery<PaymentTransactionRow>(client, sql, [id]);
+    return rows[0] ?? null;
+  }
+  return queryOne<PaymentTransactionRow>(sql, [id]);
 }
 
 export async function listTransactionsForExport(limit = 1000): Promise<PaymentTransactionRow[]> {

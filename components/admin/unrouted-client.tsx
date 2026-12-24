@@ -15,7 +15,8 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { ConfirmReasonDialog } from "@/components/shared/confirm-reason-dialog";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { ageLabel, formatIdr, formatWib } from "@/lib/time";
+import { formatIdr, formatWib } from "@/lib/time";
+import { AgeLabel } from "@/components/shared/age-label";
 import type { InboundCallbackRow } from "@/lib/db/queries/inbound-callbacks";
 
 export function UnroutedClient({ items }: { items: InboundCallbackRow[] }) {
@@ -33,7 +34,7 @@ export function UnroutedClient({ items }: { items: InboundCallbackRow[] }) {
             <StatusBadge value={item.normalized_status} />
           </div>
           <p className="text-sm text-muted-foreground">
-            {item.vendor_code} · {formatIdr(item.gross_amount)} · {formatWib(item.received_at)} · {ageLabel(item.received_at)}
+            {item.vendor_code} · {formatIdr(item.gross_amount)} · {formatWib(item.received_at)} · <AgeLabel value={item.received_at} />
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <PlatformPicker value={platform[item.id] ?? ""} onValueChange={(value) => setPlatform((c) => ({ ...c, [item.id]: value }))}>
@@ -78,7 +79,7 @@ export function UnroutedClient({ items }: { items: InboundCallbackRow[] }) {
           });
           if (!response.ok) {
             toast.error("Gagal assign unrouted");
-            return;
+            throw new Error("assign_failed");
           }
           toast.success("Unrouted berhasil di-assign");
           router.refresh();

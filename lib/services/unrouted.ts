@@ -32,17 +32,20 @@ export async function resolveUnrouted(input: {
       const prefix = callback.order_id.includes("-")
         ? `${callback.order_id.split("-")[0]}-`
         : callback.order_id;
-      await insertRoutingRule({
-        platform_id: platform.id,
-        match_type: "prefix",
-        pattern: prefix,
-        priority: 90,
-        description: `Rule otomatis dari unrouted ${callback.order_id}`,
-      });
+      await insertRoutingRule(
+        {
+          platform_id: platform.id,
+          match_type: "prefix",
+          pattern: prefix,
+          priority: 90,
+          description: `Rule otomatis dari unrouted ${callback.order_id}`,
+        },
+        client,
+      );
     }
 
     if (callback.payment_transaction_id && callback.normalized_status) {
-      const tx = await getPaymentTransactionById(callback.payment_transaction_id);
+      const tx = await getPaymentTransactionById(callback.payment_transaction_id, client);
       const status = (callback.normalized_status ?? "PAID") as NormalizedStatus;
       if (tx && shouldNotify(status, platform.notify_pending)) {
         const eventType = eventTypeForStatus(status);

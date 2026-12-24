@@ -7,7 +7,7 @@ import { listActiveRoutingRules, resolveRoutingRule } from "@/lib/db/queries/rou
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
-  const auth = guardAdmin(request);
+  const auth = guardAdmin(request, true);
   if (auth.error) return auth.error;
   const body = z.object({ order_id: z.string().min(1).max(64) }).safeParse(await request.json().catch(() => null));
   if (!body.success) return badRequest();

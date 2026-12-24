@@ -1,4 +1,5 @@
-import { query, queryOne } from "@/lib/db/client";
+import { clientQuery, query, queryOne } from "@/lib/db/client";
+import type { PoolClient } from "@/lib/db/client";
 
 export type RoutingRuleRow = {
   id: string;
@@ -64,28 +65,35 @@ export async function resolveRoutingRule(
   );
 }
 
-export async function insertRoutingRule(input: {
-  platform_id: string;
-  vendor_id?: string | null;
-  match_type: string;
-  pattern: string;
-  priority: number;
-  description?: string | null;
-}): Promise<RoutingRuleRow | null> {
-  return queryOne<RoutingRuleRow>(
-    `INSERT INTO routing_rules (platform_id, vendor_id, match_type, pattern, priority, description)
+export async function insertRoutingRule(
+  input: {
+    platform_id: string;
+    vendor_id?: string | null;
+    match_type: string;
+    pattern: string;
+    priority: number;
+    description?: string | null;
+  },
+  client?: PoolClient,
+): Promise<RoutingRuleRow | null> {
+  const sql = `INSERT INTO routing_rules (platform_id, vendor_id, match_type, pattern, priority, description)
      VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT DO NOTHING
      RETURNING id, platform_id, '' AS platform_code, '' AS platform_domain, vendor_id, match_type, pattern,
-               match_rank, priority, is_active, description, created_at`,
-    [
-      input.platform_id,
-      input.vendor_id ?? null,
-      input.match_type,
-      input.pattern,
-      input.priority,
-      input.description ?? null,
-    ],
-  );
+               match_rank, priority, is_active, description, created_at`;
+  const params = [
+    input.platform_id,
+    input.vendor_id ?? null,
+    input.match_type,
+    input.pattern,
+    input.priority,
+    input.description ?? null,
+  ];
+  if (client) {
+    const rows = await clientQuery<RoutingRuleRow>(client, sql, params);
+    return rows[0] ?? null;
+  }
+  return queryOne<RoutingRuleRow>(sql, params);
 }
 
 export async function updateRoutingRule(

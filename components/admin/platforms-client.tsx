@@ -53,8 +53,12 @@ export function PlatformsClient({ platforms }: { platforms: PlatformRow[] }) {
                 onClick={async () => {
                   setPending(platform.id);
                   const response = await fetch(`/api/platforms/${platform.id}/test-ping`, { method: "POST" });
-                  const data = await response.json();
+                  const data = await response.json().catch(() => ({}));
                   setPending(null);
+                  if (!response.ok) {
+                    toast.error(`Ping ${platform.code} gagal`);
+                    return;
+                  }
                   toast.message(`Ping ${platform.code}: HTTP ${data.http_status} (${data.duration_ms} ms)`);
                 }}
               >

@@ -1,5 +1,5 @@
 import { clientQuery, query, queryOne } from "@/lib/db/client";
-import type { PoolClient } from "@neondatabase/serverless";
+import type { PoolClient } from "@/lib/db/client";
 
 export type DeliveryJobRow = {
   id: string;
@@ -174,12 +174,12 @@ export async function markJobRetryOrDead(
   await clientQuery(
     client,
     `UPDATE delivery_jobs
-     SET status = $2,
+     SET status = $2::varchar,
          attempt_count = $3,
          last_http_status = $4,
          last_error = $5,
          next_retry_at = $6,
-         dead_lettered_at = CASE WHEN $2 = 'dead' THEN now() ELSE dead_lettered_at END,
+         dead_lettered_at = CASE WHEN $2::varchar = 'dead' THEN now() ELSE dead_lettered_at END,
          locked_at = NULL,
          locked_by = NULL
      WHERE id = $1`,

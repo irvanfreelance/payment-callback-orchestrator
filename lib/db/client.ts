@@ -1,21 +1,44 @@
-import { neonConfig, Pool, type PoolClient, type QueryResultRow } from "@neondatabase/serverless";
+import { neonConfig, Pool as NeonPool, type QueryResultRow } from "@neondatabase/serverless";
+import { Pool as PgPool } from "pg";
 import ws from "ws";
 
 neonConfig.webSocketConstructor = ws;
 
-let pool: Pool | null = null;
+export type PoolClient = {
+  query: <T extends QueryResultRow = QueryResultRow>(
+    text: string,
+    params?: unknown[],
+  ) => Promise<{ rows: T[]; rowCount: number | null }>;
+  release: () => void;
+};
+
+type AppPool = {
+  query: <T extends QueryResultRow = QueryResultRow>(
+    text: string,
+    params?: unknown[],
+  ) => Promise<{ rows: T[]; rowCount: number | null }>;
+  connect: () => Promise<PoolClient>;
+};
+
+let pool: AppPool | null = null;
+
+function isNeonUrl(connectionString: string): boolean {
+  return /neon\.tech|neon\.build|aws\.neon\.tech/i.test(connectionString);
+}
 
 export function isDatabaseConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL);
 }
 
-export function getPool(): Pool {
+export function getPool(): AppPool {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
     throw new Error("DATABASE_URL belum dikonfigurasi");
   }
   if (!pool) {
-    pool = new Pool({ connectionString });
+    pool = isNeonUrl(connectionString)
+      ? (new NeonPool({ connectionString }) as unknown as AppPool)
+      : (new PgPool({ connectionString }) as unknown as AppPool);
   }
   return pool;
 }
