@@ -1,0 +1,8 @@
+{
+  "crons": [
+    { "path": "/api/worker/deliver", "schedule": "* * * * *" },
+    { "path": "/api/workers/delivery", "schedule": "* * * * *" },
+    { "path": "/api/workers/reconciliation", "schedule": "*/15 * * * *" },
+    { "path": "/api/workers/health", "schedule": "*/5 * * * *" }
+  ]
+}
