@@ -21,6 +21,13 @@ describe("routing order_id", () => {
     assert.equal(pickRoutingRule("LEGACY-998877", rules), null);
   });
 
+  it("tidak merutekan order_id tes dashboard Midtrans", () => {
+    assert.equal(
+      pickRoutingRule("payment_notif_test_M276647910_16d8a176-dae5-479a-a255-9c58c45643ed", rules),
+      null,
+    );
+  });
+
   it("mencocokkan regex donasi lama", () => {
     assert.equal(pickRoutingRule("TKD123456", rules)?.platform, "teladankids.com");
   });

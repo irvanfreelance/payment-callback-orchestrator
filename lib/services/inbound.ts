@@ -20,10 +20,15 @@ import { canTransition, eventTypeForStatus, shouldNotify } from "@/lib/vendors/m
 import type { NormalizedStatus } from "@/lib/vendors/types";
 import { cacheGet, cacheSet } from "@/lib/cache";
 import { sanitizeIp } from "@/lib/api/params";
+import {
+  isMidtransDashboardTestOrderId,
+  isValidOrderId,
+  midtransTestNotificationAck,
+} from "@/lib/vendors/order-id";
 
 export type InboundResult = {
   status: number;
-  body: Record<string, string>;
+  body: Record<string, string | boolean>;
 };
 
 function clientIp(headers: Headers): string | null {
@@ -31,8 +36,6 @@ function clientIp(headers: Headers): string | null {
   if (forwarded) return sanitizeIp(forwarded.split(",")[0]?.trim() ?? null);
   return sanitizeIp(headers.get("x-real-ip"));
 }
-
-const ORDER_ID_PATTERN = /^[A-Za-z0-9._~-]{1,64}$/;
 
 function headersToJson(headers: Headers): Record<string, string> {
   const out: Record<string, string> = {};
@@ -94,7 +97,7 @@ export async function handleInboundCallback(input: {
   ) {
     return { status: 400, body: { status: "missing_fields" } };
   }
-  if (!ORDER_ID_PATTERN.test(raw.order_id)) {
+  if (!isValidOrderId(raw.order_id)) {
     return { status: 400, body: { status: "invalid_order_id" } };
   }
 
@@ -118,6 +121,11 @@ export async function handleInboundCallback(input: {
   const idempotencyKey = signatureValid
     ? adapter.buildIdempotencyKey(payload)
     : `invalid:${vendor.code}:${Date.now()}:${Math.random().toString(16).slice(2)}`;
+
+  if (signatureValid && vendor.adapter_key === "midtrans" && isMidtransDashboardTestOrderId(raw.order_id)) {
+    console.info("midtrans_test_notification", { order_id: raw.order_id });
+    return midtransTestNotificationAck(raw.order_id);
+  }
 
   try {
     const result = await withTransaction(async (client) => {

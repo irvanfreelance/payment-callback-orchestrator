@@ -416,7 +416,7 @@ CREATE TABLE payment_transactions (
     vendor_id                 UUID          NOT NULL REFERENCES payment_vendors(id) ON DELETE RESTRICT,
     vendor_credential_id      UUID          NOT NULL REFERENCES vendor_credentials(id) ON DELETE RESTRICT,
     platform_id               UUID          REFERENCES platforms(id) ON DELETE RESTRICT,
-    order_id                  VARCHAR(64)   NOT NULL,
+    order_id                  VARCHAR(128)  NOT NULL,
     vendor_transaction_id     VARCHAR(100),
     normalized_status         VARCHAR(24)   NOT NULL DEFAULT 'PENDING',
     previous_status           VARCHAR(24),
@@ -437,7 +437,7 @@ CREATE TABLE payment_transactions (
     created_at                TIMESTAMPTZ   NOT NULL DEFAULT now(),
     updated_at                TIMESTAMPTZ   NOT NULL DEFAULT now(),
     CONSTRAINT uq_payment_transactions_credential_order UNIQUE (vendor_credential_id, order_id),
-    CONSTRAINT ck_payment_transactions_order_id CHECK (order_id ~ '^[A-Za-z0-9._~-]{1,64}$'),
+    CONSTRAINT ck_payment_transactions_order_id CHECK (order_id ~ '^[A-Za-z0-9._~-]{1,128}$'),
     CONSTRAINT ck_payment_transactions_status CHECK (normalized_status IN (
         'PENDING', 'PAID', 'FAILED', 'EXPIRED', 'CANCELLED',
         'PARTIALLY_REFUNDED', 'REFUNDED', 'CHARGEBACK'
@@ -470,7 +470,7 @@ CREATE TABLE inbound_callbacks (
     routing_rule_id           UUID         REFERENCES routing_rules(id) ON DELETE SET NULL,
     payment_transaction_id    UUID         REFERENCES payment_transactions(id) ON DELETE RESTRICT,
     source                    VARCHAR(20)  NOT NULL DEFAULT 'webhook',
-    order_id                  VARCHAR(64),
+    order_id                  VARCHAR(128),
     vendor_transaction_id     VARCHAR(100),
     vendor_status             VARCHAR(40),
     vendor_status_code        VARCHAR(10),
@@ -985,7 +985,7 @@ BEGIN;
 -- ---------------------------------------------------------------------
 INSERT INTO payment_vendors (id, code, name, adapter_key, is_active, config) VALUES
 ('11111111-1111-4111-8111-000000000001', 'midtrans', 'Midtrans', 'midtrans', TRUE,
- '{"signature":"sha512","signature_formula":"order_id+status_code+gross_amount+server_key","max_order_id_length":50,"callback_content_type":"application/json"}'::jsonb),
+ '{"signature":"sha512","signature_formula":"order_id+status_code+gross_amount+server_key","max_order_id_length":128,"callback_content_type":"application/json"}'::jsonb),
 ('11111111-1111-4111-8111-000000000002', 'xendit', 'Xendit', 'xendit', FALSE,
  '{"signature":"callback_token","signature_header":"x-callback-token","order_id_field":"external_id","max_order_id_length":64}'::jsonb);
 
