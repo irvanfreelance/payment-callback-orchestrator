@@ -3,7 +3,7 @@
 -- ---------------------------------------------------------------------
 INSERT INTO payment_vendors (id, code, name, adapter_key, is_active, config) VALUES
 ('11111111-1111-4111-8111-000000000001', 'midtrans', 'Midtrans', 'midtrans', TRUE,
- '{"signature":"sha512","signature_formula":"order_id+status_code+gross_amount+server_key","max_order_id_length":50,"callback_content_type":"application/json"}'::jsonb),
+ '{"signature":"sha512","signature_formula":"order_id+status_code+gross_amount+server_key","max_order_id_length":128,"callback_content_type":"application/json"}'::jsonb),
 ('11111111-1111-4111-8111-000000000002', 'xendit', 'Xendit', 'xendit', FALSE,
  '{"signature":"callback_token","signature_header":"x-callback-token","order_id_field":"external_id","max_order_id_length":64}'::jsonb)
 ON CONFLICT (id) DO NOTHING;
